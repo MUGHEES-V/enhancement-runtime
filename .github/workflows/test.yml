@@ -1,0 +1,49 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    # The shared test step, called from this repo.
+    uses: ./.github/workflows/reusable-test.yml
+    with:
+      python-version: ${{ matrix.python-version }}
+
+  docker:
+    name: docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the HTTP image
+        run: docker build -t enhancement-runtime:ci .
+
+      - name: Start the container
+        run: docker run -d --name runtime -p 8080:8080 enhancement-runtime:ci
+
+      - name: Check the container does not run as root
+        run: |
+          uid="$(docker exec runtime id -u)"
+          echo "container user id: $uid"
+          test "$uid" != "0"
+
+      - name: Wait for /health and send one real request
+        run: python3 tools/smoke_test.py http://localhost:8080
+
+      - name: Container log
+        if: failure()
+        run: docker logs runtime
+
+      - name: Stop the container
+        if: always()
+        run: docker rm -f runtime

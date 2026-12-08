@@ -1,0 +1,44 @@
+name: reusable tests
+
+# The shared test step. A repo that holds one enhancement can call it:
+#
+#   jobs:
+#     test:
+#       uses: MUGHEES-V/enhancement-runtime/.github/workflows/reusable-test.yml@main
+#       with:
+#         python-version: "3.12"
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: "3.12"
+      install-command:
+        type: string
+        default: pip install -e ".[dev]"
+      test-command:
+        type: string
+        default: pytest
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Install
+        env:
+          INSTALL_COMMAND: ${{ inputs.install-command }}
+        run: |
+          python -m pip install --upgrade pip
+          bash -c "$INSTALL_COMMAND"
+      - name: Test
+        env:
+          TEST_COMMAND: ${{ inputs.test-command }}
+        run: bash -c "$TEST_COMMAND"
