@@ -178,14 +178,14 @@ On 8 December 2026, on Windows 11, with Python 3.12.10:
 - `enhance` from the command line on a picture drawn by the demo: plan-only, a full run to JPEG and PNG, an unknown enhancement, a bad parameter and `--list`. The same cases are in `tests/test_cli.py`.
 - `tools/smoke_test.py`, the script the Docker job uses, against the HTTP app run with `uvicorn` on a spare port for a few seconds and then stopped. It printed that the smoke test passed. This is the script, not the container.
 - I broke the runner by hand twice, once to call `apply` on an unchanged photo and once to call it on a plan-only request. The call-count tests failed both times, and I put the file back.
-- Both workflow files parsed as YAML.
+- On GitHub Actions, the first push ran all three jobs and they passed: the tests on Python 3.11 and on 3.13 through the reusable workflow, and the Docker job, which built the image, started the container, checked it does not run as root and got a correct answer to one real `POST /enhance`.
 
 Not run:
 
 - No cloud deployment of any kind: no AWS Lambda, no SageMaker, no API gateway. The Lambda and SageMaker-style shapes have only seen fake events and the in-process client.
-- The Docker image, which is built only in CI, and `Dockerfile.lambda`, which is built nowhere.
-- The GitHub Actions workflows, including the reusable one. They had not run when I wrote this.
-- Python 3.11 and 3.13, which the CI matrix covers and I did not run locally.
+- `Dockerfile.lambda`, which is built nowhere. The HTTP image is built in CI only, not on my machine.
+- The reusable workflow from any other repo. It has only been called from this one.
+- Python 3.11 and 3.13 on my machine. They run in CI.
 - Any load, concurrent requests or large pictures.
 
 ## Limits
